@@ -136,11 +136,10 @@ Most AI engineers train models in Python and leave them behind REST APIs. Uzair 
 
 ## 📬 Contact & Connect
 
-- **Engineer**: Muhammad Uzair
-- **Email**: [muhammaduzair2542@gmail.com](mailto:muhammaduzair2542@gmail.com)
-- **WhatsApp / Phone**: [+92 320 1985059](https://wa.me/923201985059)
+- **Engineer**: Muhammad Uzair (AI/ML R&D Engineer)
 - **LinkedIn**: [linkedin.com/in/muhammad-uzair22](https://linkedin.com/in/muhammad-uzair22)
 - **GitHub**: [github.com/muhammaduzair30](https://github.com/muhammaduzair30)
+- **Inquiries**: Please reach out via the interactive contact desk or chat twin on the live website.
 
 ---
 *Developed with precision for modern AI/ML systems engineering.*

@@ -1,16 +1,14 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { 
-  BrainCircuit, 
   ArrowRight, 
-  Terminal, 
   FileText, 
   Eye, 
   Cpu, 
-  Activity, 
   MapPin, 
-  CheckCircle2,
-  Sparkles
+  Sparkles,
+  MessageSquare,
+  BookOpen
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { personalInfo } from '../data/portfolioData';
@@ -29,8 +27,12 @@ export const Hero: React.FC<HeroProps> = ({ perspective }) => {
     });
   };
 
+  const handleOpenChat = () => {
+    window.dispatchEvent(new CustomEvent('open-uzair-chat'));
+  };
+
   return (
-    <section className="relative min-h-screen pt-28 pb-16 flex items-center justify-center px-4 overflow-hidden">
+    <section className="relative min-h-[90vh] pt-28 pb-16 flex items-center justify-center px-4 overflow-hidden">
       {/* Background radial glow spots */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-gradient-to-tr from-cyan-500/15 via-blue-600/10 to-transparent rounded-full blur-[130px] pointer-events-none -z-10" />
       <div className="absolute bottom-10 right-10 w-[400px] h-[400px] bg-emerald-500/10 rounded-full blur-[110px] pointer-events-none -z-10" />
@@ -43,8 +45,8 @@ export const Hero: React.FC<HeroProps> = ({ perspective }) => {
           transition={{ duration: 0.7 }}
           className="lg:col-span-7 flex flex-col items-start text-left"
         >
-          {/* Unified High-Tech Status Badge */}
-          <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[#080e1e]/90 border border-cyan-500/30 text-cyan-300 text-xs font-mono mb-5 backdrop-blur-md shadow-lg shadow-cyan-950/40">
+          {/* Proof Point Status Badge */}
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#080e1e]/90 border border-cyan-500/30 text-cyan-300 text-xs font-mono mb-5 backdrop-blur-md shadow-lg shadow-cyan-950/40">
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
@@ -69,7 +71,7 @@ export const Hero: React.FC<HeroProps> = ({ perspective }) => {
             Muhammad <span className="text-gradient-cyan">Uzair</span>
           </h1>
 
-          {/* Subtitle / Role */}
+          {/* Subtitle / Core Roles */}
           <div className="text-sm sm:text-base font-mono text-slate-300 mb-6 flex flex-wrap items-center gap-2">
             <span className="text-cyan-400 font-bold tracking-wide">AI/ML R&D ENGINEER</span>
             <span className="text-slate-600">/</span>
@@ -78,30 +80,33 @@ export const Hero: React.FC<HeroProps> = ({ perspective }) => {
             <span className="text-emerald-400 font-bold tracking-wide">COMPUTER VISION</span>
           </div>
 
-          {/* Narrative Pitch */}
+          {/* Value Headline & Pitch */}
           <p className="text-slate-300 text-base sm:text-lg leading-relaxed mb-8 max-w-2xl font-normal">
-            Developing enterprise-grade AI infrastructure: from centralized <strong className="text-white font-semibold">multi-application LLM wrappers</strong> and <strong className="text-white font-semibold">interruption-aware AI telephony</strong> to real-time <strong className="text-white font-semibold">CCTV video analytics</strong> (D-FINE-N + ByteTrack). Elevated with production cross-platform client delivery.
+            Building production AI systems: from centralized <strong className="text-white font-semibold">LLM wrappers</strong> and <strong className="text-white font-semibold">interruption-aware AI telephony</strong> to real-time <strong className="text-white font-semibold">CCTV video analytics</strong> (D-FINE-N + ByteTrack). Bridged with native cross-platform client delivery.
           </p>
 
-          {/* CTA Buttons */}
-          <div className="flex flex-wrap items-center gap-3.5 w-full sm:w-auto mb-10">
-            <a
-              href="#blueprints"
-              className="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 via-blue-600 to-purple-600 hover:from-cyan-400 hover:via-blue-500 hover:to-purple-500 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-xl shadow-cyan-500/25 hover:shadow-cyan-500/40 hover:-translate-y-0.5 transition-all duration-300"
+          {/* 3 Primary CTAs (Chat, Case Studies, CV) */}
+          <div className="flex flex-wrap items-center gap-3.5 w-full sm:w-auto mb-6">
+            {/* CTA 1: Chat with Uzair.ai */}
+            <button
+              onClick={handleOpenChat}
+              className="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 via-blue-600 to-purple-600 hover:from-cyan-400 hover:via-blue-500 hover:to-purple-500 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-xl shadow-cyan-500/25 hover:shadow-cyan-500/40 hover:-translate-y-0.5 transition-all duration-300 group"
             >
-              <BrainCircuit className="w-4 h-4" />
-              <span>Explore System Blueprints</span>
-              <ArrowRight className="w-4 h-4 ml-0.5" />
-            </a>
+              <MessageSquare className="w-4 h-4 text-cyan-200" />
+              <span>Chat with Uzair.ai</span>
+              <ArrowRight className="w-4 h-4 ml-0.5 group-hover:translate-x-1 transition-transform" />
+            </button>
 
+            {/* CTA 2: Read Case Studies */}
             <a
-              href="#projects"
+              href="#research"
               className="w-full sm:w-auto px-5 py-3.5 rounded-2xl glass-card text-slate-200 hover:text-white hover:border-cyan-500/40 font-medium text-sm flex items-center justify-center gap-2 transition-all duration-200"
             >
-              <Terminal className="w-4 h-4 text-cyan-400" />
-              <span>View Projects</span>
+              <BookOpen className="w-4 h-4 text-cyan-400" />
+              <span>Read Case Studies</span>
             </a>
 
+            {/* CTA 3: Download CV */}
             <a
               href={personalInfo.cvUrl}
               download="Muhammad_Uzair_AI_ML_CV.pdf"
@@ -111,19 +116,6 @@ export const Hero: React.FC<HeroProps> = ({ perspective }) => {
               <FileText className="w-4 h-4 text-purple-400 group-hover:scale-110 transition-transform" />
               <span>Download CV</span>
             </a>
-          </div>
-
-          {/* Key Metric Highlights */}
-          <div className="w-full grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 border-t border-slate-800/80">
-            {personalInfo.stats.map((stat, i) => (
-              <div key={i} className="flex flex-col">
-                <span className="text-2xl sm:text-3xl font-extrabold text-white font-mono flex items-center gap-1">
-                  {stat.value}
-                </span>
-                <span className="text-xs font-semibold text-slate-200">{stat.label}</span>
-                <span className="text-[11px] text-slate-500 leading-tight">{stat.desc}</span>
-              </div>
-            ))}
           </div>
         </motion.div>
 
@@ -147,7 +139,7 @@ export const Hero: React.FC<HeroProps> = ({ perspective }) => {
                   <span className="text-cyan-300 font-bold">SYSTEM_ONLINE</span>
                 </div>
                 <div className="text-slate-400">
-                  <span className="text-emerald-400 font-bold">CGPA 3.74</span> (Distinction)
+                  <span className="text-cyan-400 font-mono">PESHAWAR, PK</span>
                 </div>
               </div>
 
@@ -179,62 +171,51 @@ export const Hero: React.FC<HeroProps> = ({ perspective }) => {
                 {/* Floating Tech Pill 2: RAG & LLMs */}
                 <motion.div 
                   animate={{ y: [0, 6, 0] }}
-                  transition={{ repeat: Infinity, duration: 4.5, ease: "easeInOut", delay: 0.5 }}
-                  className="absolute -bottom-2 -left-3 bg-slate-900/90 border border-purple-500/40 text-purple-300 px-2.5 py-1 rounded-full text-[11px] font-mono shadow-lg flex items-center gap-1 z-20"
+                  transition={{ repeat: Infinity, duration: 4.5, ease: "easeInOut", delay: 1 }}
+                  className="absolute -bottom-2 -left-2 bg-slate-900/90 border border-purple-500/40 text-purple-300 px-2.5 py-1 rounded-full text-[11px] font-mono shadow-lg flex items-center gap-1 z-20"
                 >
-                  <BrainCircuit className="w-3 h-3 text-purple-400" />
+                  <Sparkles className="w-3 h-3 text-purple-400" />
                   <span>RAG & LLMs</span>
                 </motion.div>
 
-                {/* Floating Tech Pill 3: Computer Vision */}
+                {/* Floating Tech Pill 3: D-FINE-N */}
                 <motion.div 
-                  animate={{ x: [0, -4, 0] }}
-                  transition={{ repeat: Infinity, duration: 5, ease: "easeInOut", delay: 1 }}
-                  className="absolute top-1/2 -left-6 bg-slate-900/90 border border-emerald-500/40 text-emerald-300 px-2 py-1 rounded-full text-[10px] font-mono shadow-lg flex items-center gap-1 z-20"
+                  animate={{ x: [0, -5, 0] }}
+                  transition={{ repeat: Infinity, duration: 5, ease: "easeInOut", delay: 0.5 }}
+                  className="absolute top-1/2 -left-5 bg-slate-900/90 border border-emerald-500/40 text-emerald-300 px-2 py-0.5 rounded-full text-[10px] font-mono shadow-lg flex items-center gap-1 z-20"
                 >
                   <Eye className="w-3 h-3 text-emerald-400" />
                   <span>D-FINE-N</span>
                 </motion.div>
               </div>
 
-              {/* Identity & Core R&D Focus */}
-              <div className="w-full text-center">
-                <h2 className="text-xl font-bold text-white mb-0.5">Muhammad Uzair</h2>
-                <p className="text-xs font-mono text-cyan-400 mb-3">AI / Machine Learning Engineer</p>
+              {/* Identity summary */}
+              <div className="text-center w-full">
+                <h3 className="text-lg font-bold text-white mb-1">
+                  {personalInfo.name}
+                </h3>
+                <p className="text-xs font-mono text-cyan-400 mb-4">
+                  {personalInfo.role}
+                </p>
 
-                <div className="w-full p-3.5 rounded-2xl bg-slate-900/70 border border-slate-800 text-left mb-4">
-                  <div className="text-[11px] font-mono text-slate-400 mb-2.5 flex items-center justify-between">
-                    <span>ACTIVE_WORKSTREAMS</span>
-                    <span className="text-emerald-400 flex items-center gap-1 font-bold">
-                      <Activity className="w-3 h-3" /> Live
-                    </span>
+                {/* Workstream summary */}
+                <div className="w-full p-3 rounded-2xl bg-slate-900/70 border border-slate-800 text-left font-mono text-[11px] text-slate-300 space-y-2">
+                  <div className="text-[10px] text-slate-500 uppercase tracking-widest font-semibold flex items-center justify-between">
+                    <span>Active Workstreams</span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                   </div>
-                  <ul className="space-y-1.5 text-xs text-slate-300">
-                    <li className="flex items-start gap-2">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-cyan-400 mt-0.5 shrink-0" />
-                      <span>Central AI Wrapper & Real-Time Telephony</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-purple-400 mt-0.5 shrink-0" />
-                      <span>CCTV Multi-Object Tracking (ByteTrack)</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 mt-0.5 shrink-0" />
-                      <span>Cross-Platform Flutter & Edge AI Delivery</span>
-                    </li>
-                  </ul>
-                </div>
-
-                {/* Quick tech badge row */}
-                <div className="flex flex-wrap justify-center gap-1.5">
-                  {['FastAPI', 'pgvector', 'LangGraph', 'YOLOv8', 'Flutter', 'PyTorch'].map((tech) => (
-                    <span 
-                      key={tech}
-                      className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-slate-300 font-mono text-[10px]"
-                    >
-                      {tech}
-                    </span>
-                  ))}
+                  <div className="flex items-center gap-2 text-slate-200">
+                    <span className="w-1 h-1 rounded-full bg-cyan-400" />
+                    <span>Central AI Platform & Telephony</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-slate-200">
+                    <span className="w-1 h-1 rounded-full bg-emerald-400" />
+                    <span>CCTV Multi-Object Tracking (ByteTrack)</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-slate-200">
+                    <span className="w-1 h-1 rounded-full bg-purple-400" />
+                    <span>Edge Deployments with Flutter</span>
+                  </div>
                 </div>
               </div>
             </div>

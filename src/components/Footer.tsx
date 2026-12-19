@@ -2,6 +2,8 @@ import React from 'react';
 import { ArrowUp } from 'lucide-react';
 import { personalInfo } from '../data/portfolioData';
 
+const CURRENT_YEAR = new Date().getFullYear();
+
 export const Footer: React.FC = () => {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -21,7 +23,7 @@ export const Footer: React.FC = () => {
           </div>
           <div className="flex items-center gap-2 text-[11px] font-mono text-slate-400">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>SYSTEMS_OPERATIONAL // VEVEOTECH PRODUCTION // PESHAWAR, PK</span>
+            <span>SYSTEMS_OPERATIONAL // VEEVOTECH PRODUCTION // PESHAWAR, PK</span>
           </div>
         </div>
 
@@ -49,7 +51,7 @@ export const Footer: React.FC = () => {
       </div>
 
       <div className="max-w-6xl mx-auto mt-8 pt-6 border-t border-slate-900 text-center text-[11px] font-mono text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-2">
-        <p>© {new Date().getFullYear()} Muhammad Uzair. All rights reserved.</p>
+        <p>© {CURRENT_YEAR} Muhammad Uzair. All rights reserved.</p>
         <p className="flex items-center gap-1">
           Built with React 19, TypeScript, Tailwind CSS & Framer Motion.
         </p>

@@ -214,9 +214,11 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     );
   });
 
-  useEffect(() => {
+  // Reset selectedIndex whenever query changes
+  const handleQueryChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setQuery(e.target.value);
     setSelectedIndex(0);
-  }, [query]);
+  };
 
   useEffect(() => {
     if (isOpen) {
@@ -292,7 +294,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                 ref={inputRef}
                 type="text"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={handleQueryChange}
                 placeholder="Type a command, tool, project or destination... (or ↑↓ to navigate)"
                 className="w-full bg-transparent text-sm text-slate-100 placeholder-slate-500 focus:outline-none"
               />

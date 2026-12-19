@@ -163,6 +163,7 @@ export async function streamChatViaServer({
   onError,
 }: StreamChatParams): Promise<() => void> {
   const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 30000);
 
   try {
     const response = await fetch('/api/chat', {
@@ -170,7 +171,7 @@ export async function streamChatViaServer({
       headers: {
         'Content-Type': 'application/json',
       },
-      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(30000)]),
+      signal: controller.signal,
       body: JSON.stringify({
         messages,
       }),
@@ -178,8 +179,13 @@ export async function streamChatViaServer({
 
     if (!response.ok) {
       const errorJson = await response.json().catch(() => null);
-      const errMsg = errorJson?.error || `Server Error (${response.status}): ${response.statusText}`;
-      throw new Error(errMsg);
+      const status = response.status;
+      if (status === 429) onError('Chat rate limit reached. Please try again later.')
+      else if (status === 401 || status === 403) onError('Chat access was denied ('+status+').')
+      else if (status === 500 && String(errorJson?.error).includes('GROQ_API_KEY')) onError('Chat needs server configuration.')
+      else if (status === 400) onError('Chat rejected the request (400). Try a shorter question or start a new conversation.')
+      else onError('Chat service error ('+status+'). Please try again later.')
+      return () => controller.abort()
     }
 
     if (!response.body) {
@@ -233,9 +239,10 @@ export async function streamChatViaServer({
 
     const { cleanedText, action } = parseActionTag(accumulatedText);
     onComplete(cleanedText, action);
-  } catch (err: any) {
-    if (err.name === 'AbortError') return () => {};
-    onError(err.message || 'Failed to communicate with /api/chat endpoint.');
+  } catch {
+    onError(controller.signal.aborted ? 'Chat timed out after 30 seconds.' : 'The browser lost contact with the chat service. Check your connection or browser filters.')
+  } finally {
+    clearTimeout(timer)
   }
 
   return () => controller.abort();

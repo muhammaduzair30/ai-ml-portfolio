@@ -36,19 +36,19 @@ export default function Assistant(){
       return
     }
     const starter={name:'',email:'',subject:'Portfolio inquiry',message:'Hi Uzair,\n\nI came across your portfolio and would like to discuss '}
-    function fallback(){
+    function fallback(reason='The chat service returned an empty reply.'){
       if(wantsDraft){
-        reply('Here’s a starting point. Review and complete the message before sending.',false,starter)
+        reply(reason+' Here’s a starting point. Review and complete the message before sending.',true,starter)
         setBusy(false)
         return
       }
       const match=rank(question)[0]?.p
-      reply(match?match.description+' [#'+match.id+']':'Browse the projects below or contact Uzair directly. [#contact-availability]',true)
+      reply(reason+'\n\n'+(match?match.description+' [#'+match.id+']':'Browse the projects below or contact Uzair directly. [#contact-availability]'),true)
       setBusy(false)
     }
     reply('Searching…')
     void streamChatViaServer({
-      messages:turns.slice(-8).map(({role,content})=>({role,content:content.slice(0,800)})),
+      messages:turns.filter((t,i)=>!t.local && !turns[i+1]?.local).slice(-8).map(({role,content})=>({role,content:content.slice(0,800)})),
       onChunk:text=>reply(text),
       onComplete:(text,action)=>{
         const draft=action?.type==='PROPOSE_EMAIL'?action.payload:wantsDraft?{...starter,message:text||starter.message}:undefined
@@ -74,7 +74,7 @@ export default function Assistant(){
         {history.map(({role,content,local,draft},i)=>{
           const ids=[...new Set(Array.from(content.matchAll(/\[#([\w-]+)\]/g),m=>sources[m[1]]).filter(Boolean))]
           return <div key={i} className={role}>
-            {local&&<small>AI unavailable · Local search</small>}
+            {local&&<small>{draft?'Email template':'Local search'}</small>}
             {role==='user'?content:<Markdown remarkPlugins={[gfm]} components={{
               img:()=>null,
               a:({href,children})=>{

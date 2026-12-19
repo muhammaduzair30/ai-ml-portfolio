@@ -8,9 +8,9 @@ class SoundController {
   private isMuted: boolean = false;
 
   constructor() {
-    // Check localStorage for muted preference
-    const saved = localStorage.getItem('portfolio_sound_muted');
-    this.isMuted = saved === 'true';
+    // Check localStorage for muted preference - defaults to MUTED for professional UX
+    const saved = typeof window !== 'undefined' ? localStorage.getItem('portfolio_sound_muted') : null;
+    this.isMuted = saved === null ? true : saved === 'true';
   }
 
   private getContext(): AudioContext | null {

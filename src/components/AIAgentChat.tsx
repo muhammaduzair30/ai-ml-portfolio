@@ -25,16 +25,18 @@ import {
 import type { ChatMessage, AgentAction, EmailProposal } from '../services/groqService';
 import { AIAvatar } from './AIAvatar';
 
+const INITIAL_MESSAGES: ChatMessage[] = [
+  {
+    id: 'welcome-1',
+    role: 'assistant',
+    content: `Hello! I'm **Uzair.ai**, the grounded AI digital twin of **Muhammad Uzair** (AI/ML R&D Engineer at VeevoTech).\n\nAsk me about his **Central AI Platform**, **Real-Time CCTV Video Analytics (D-FINE-N + ByteTrack)**, **Hybrid RAG**, or **Edge Flutter engineering**.\n\nAll answers are grounded in his portfolio documents with section citations [#bio]. You can also draft an email directly to Uzair!`,
+    timestamp: 0,
+  },
+];
+
 export const AIAgentChat: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: 'welcome-1',
-      role: 'assistant',
-      content: `Hello! I'm **Uzair.ai**, the grounded AI digital twin of **Muhammad Uzair** (AI/ML R&D Engineer at VeevoTech).\n\nAsk me about his **Central AI Platform**, **Real-Time CCTV Video Analytics (D-FINE-N + ByteTrack)**, **Hybrid RAG**, or **Edge Flutter engineering**.\n\nAll answers are grounded in his portfolio documents with section citations [#bio]. You can also draft an email directly to Uzair!`,
-      timestamp: Date.now(),
-    },
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_MESSAGES);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 

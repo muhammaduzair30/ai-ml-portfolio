@@ -35,6 +35,14 @@ interface TrackedObject {
   inZone?: boolean;
 }
 
+// Restricted Zone polygon definition (normalized coordinates)
+const ZONE_POLYGON = {
+  x1: 220,
+  y1: 60,
+  x2: 440,
+  y2: 240,
+};
+
 export const AIEngineeringLab: React.FC = () => {
   const [activeTab, setActiveTab] = useState<LabTab>('vision');
 
@@ -93,14 +101,6 @@ export const AIEngineeringLab: React.FC = () => {
     },
   ]);
 
-  // Restricted Zone polygon definition (normalized 0..1)
-  const zonePolygon = {
-    x1: 220,
-    y1: 60,
-    x2: 440,
-    y2: 240,
-  };
-
   useEffect(() => {
     let animId: number;
     const canvas = canvasRef.current;
@@ -147,16 +147,16 @@ export const AIEngineeringLab: React.FC = () => {
       ctx.setLineDash([6, 4]);
 
       ctx.fillRect(
-        zonePolygon.x1,
-        zonePolygon.y1,
-        zonePolygon.x2 - zonePolygon.x1,
-        zonePolygon.y2 - zonePolygon.y1
+        ZONE_POLYGON.x1,
+        ZONE_POLYGON.y1,
+        ZONE_POLYGON.x2 - ZONE_POLYGON.x1,
+        ZONE_POLYGON.y2 - ZONE_POLYGON.y1
       );
       ctx.strokeRect(
-        zonePolygon.x1,
-        zonePolygon.y1,
-        zonePolygon.x2 - zonePolygon.x1,
-        zonePolygon.y2 - zonePolygon.y1
+        ZONE_POLYGON.x1,
+        ZONE_POLYGON.y1,
+        ZONE_POLYGON.x2 - ZONE_POLYGON.x1,
+        ZONE_POLYGON.y2 - ZONE_POLYGON.y1
       );
       ctx.setLineDash([]);
 
@@ -165,8 +165,8 @@ export const AIEngineeringLab: React.FC = () => {
       ctx.fillStyle = isInAlarm ? '#f43f5e' : '#eab308';
       ctx.fillText(
         isInAlarm ? '⚠️ RESTRICTED ZONE BREACH' : 'ZONE A: RESTRICTED SECTOR',
-        zonePolygon.x1 + 8,
-        zonePolygon.y1 + 16
+        ZONE_POLYGON.x1 + 8,
+        ZONE_POLYGON.y1 + 16
       );
 
       // 3. Update & Draw Tracked Objects
@@ -188,10 +188,10 @@ export const AIEngineeringLab: React.FC = () => {
 
         // Zone intersection check
         const inZone =
-          obj.x + obj.w > zonePolygon.x1 &&
-          obj.x < zonePolygon.x2 &&
-          obj.y + obj.h > zonePolygon.y1 &&
-          obj.y < zonePolygon.y2;
+          obj.x + obj.w > ZONE_POLYGON.x1 &&
+          obj.x < ZONE_POLYGON.x2 &&
+          obj.y + obj.h > ZONE_POLYGON.y1 &&
+          obj.y < ZONE_POLYGON.y2;
         obj.inZone = inZone;
 
         if (inZone) {

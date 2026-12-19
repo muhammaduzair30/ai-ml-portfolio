@@ -25,7 +25,7 @@ export function Contact({draft=empty,footer=false}:{draft?:EmailProposal;footer?
         if(status==='sent'){update(empty);setStatus('idle')}
         dialog.current?.showModal()
       }}>{footer?<>{me.email}<ArrowUpRight/></>:<><Mail size={16}/>{draft.message?'Review email':'Write email'}</>}</button>
-      <a href={whatsapp} target="_blank" rel="noopener noreferrer"><MessageCircle size={17}/>WhatsApp {me.phone} ↗</a>
+      <a href={draft.message?whatsapp+'?text='+encodeURIComponent(fields.message):whatsapp} target="_blank" rel="noopener noreferrer"><MessageCircle size={17}/>WhatsApp {me.phone} ↗</a>
       {footer&&<button onClick={copyEmail}>{copy}</button>}
     </div>
     <dialog className="composer" ref={dialog} aria-label="Email Muhammad Uzair">

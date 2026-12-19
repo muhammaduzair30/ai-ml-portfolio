@@ -16,7 +16,7 @@ export const PORTFOLIO_KNOWLEDGE = `
 - Role: AI/ML R&D Engineer (June 2026 – Present)
 - Core Responsibilities:
   1. Central AI Platform (AI Wrapper): Microservices gateway powering multiple internal and client-facing applications. Built hybrid RAG workflows, semantic context buffers, LangGraph tool execution, and interruption-aware AI telephony over WebSockets.
-  2. Enterprise CCTV Video Analytics: Production real-time intelligent surveillance combining D-FINE-N detection, ByteTrack tracking, facial recognition (ArcFace + MiniFASNet), and spatial polygon tripwires.
+  2. Enterprise CCTV Video Analytics: VT Vision, a pre-launch platform built by Uzair as sole engineer, combining D-FINE-N detection, ByteTrack tracking, facial recognition (ArcFace + MiniFASNet), and spatial polygon tripwires.
 
 [SECTION: #case-study-central-ai]
 - System: Central AI Platform & Interruption-Aware AI Telephony Gateway
@@ -31,7 +31,7 @@ export const PORTFOLIO_KNOWLEDGE = `
 - Solution: ByteTrack dual-threshold Hungarian bipartite matching. Stage 1 matches high-confidence detections (conf > 0.6). Stage 2 matches low-confidence detections (0.2 < conf < 0.6) with Kalman predictions, recovering occluded individuals.
 - Biometrics: SCRFD face alignment + 512D ArcFace embeddings + MiniFASNet anti-spoofing liveness check.
 - Rule Engine: Polygon tripwires for virtual perimeter breach and dwell-time alerts.
-- Latency: Measured ~31.5ms per frame on TensorRT FP16 (32 FPS throughput).
+- Motion gating reduced idle CPU load by 50–80%. Video runs at 15–25 FPS with inference at 1–3 FPS.
 
 [SECTION: #case-study-docmind]
 - System: DocMind AI — Enterprise Hybrid RAG Platform
@@ -41,7 +41,7 @@ export const PORTFOLIO_KNOWLEDGE = `
 - Client: Built in Flutter with Riverpod state management.
 
 [SECTION: #edge-flutter-superpower]
-- Edge Engineering Advantage: Most AI engineers only write Python backends. Muhammad Uzair bridges deep learning models directly into native cross-platform clients using Flutter and Dart.
+- Flutter developer intern at PHI Horizon Tech and Services (Oct 2025 to Apr 2026). Built a Windows POS and home-services apps with Flutter and Riverpod. Worked with the ML engineer on CNN and YOLO prototypes.
 - Direct camera integration for real-time video frames (NV21 / YUV420_888).
 - High-performance Dart FFI passing memory pointers directly to C++ ONNX Runtime and OpenCV without serialized memory copies.
 - Single unified codebase deploying to iOS, Android, and Windows.
@@ -49,11 +49,11 @@ export const PORTFOLIO_KNOWLEDGE = `
 [SECTION: #skills]
 - Deep Learning & Vision: PyTorch, D-FINE-N, YOLOv8, ByteTrack, ArcFace, SCRFD, MiniFASNet, OpenCV, TensorRT, ONNX Runtime.
 - LLMs & GenAI: LangChain, LangGraph, Groq LPU, RAG, pgvector, Pinecone, Semantic Chunking, Reciprocal Rank Fusion (RRF).
-- Backend & Cloud: Python, FastAPI, WebSockets, PostgreSQL, Supabase, Redis, Docker.
+- Backend & Cloud: Node.js, Python, FastAPI, WebSockets, PostgreSQL, Supabase, Redis, Docker.
 - Client & Edge: Flutter, Dart, Riverpod, RESTful APIs, WebRTC.
 
 [SECTION: #contact-availability]
 - Location: Peshawar, Pakistan
 - Availability: Actively open to full-time remote AI/ML engineering roles and international relocation.
-- Contact: Visitors can submit an inquiry through the portfolio contact form, send an email via the chat assistant confirmation dialog, or connect on LinkedIn.
+- Public email muhammaduzair2542@gmail.com. WhatsApp +92 320 1985059. Visitors can submit an inquiry through the portfolio contact form, send an email via the chat assistant confirmation dialog, or connect on LinkedIn.
 `;

@@ -107,3 +107,16 @@ dialog:has(.composer[open]) .log{overflow:hidden}
 }
 @media(max-width:365px){nav{gap:9px}nav a{font-size:12px}.actions{gap:12px}}
 
+
+.ask+dialog>form textarea{font:inherit;line-height:1.45;flex:1;min-width:0;color:inherit;background:none;resize:none;border:0}
+.follow{display:flex;flex-wrap:wrap;gap:6px;padding:6px 16px}
+.follow button{font-size:12px;border:var(--line);border-radius:15px;padding:6px 10px}
+.follow button[aria-pressed=true]{color:var(--accent)}
+.log blockquote p,.log .user{white-space:pre-wrap}
+.log .assistant{line-height:1.55}
+.log .assistant table{display:block;overflow-x:auto;font-size:14px}
+.log .assistant td{vertical-align:top;padding:6px;border-bottom:var(--line)}
+.typing:after{content:'';display:inline-block;width:7px;height:7px;background:var(--accent);border-radius:50%}
+@media(prefers-reduced-motion:no-preference){.typing:after{animation:pulse .75s infinite alternate}}
+@keyframes pulse{to{opacity:.2;transform:translateY(-4px)}}
+@media(max-height:540px){.follow,.shortcuts,.notice{display:none}.log{padding:10px}}

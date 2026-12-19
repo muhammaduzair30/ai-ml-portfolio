@@ -13,47 +13,8 @@ const RequestSchema = z.object({
       content: z.string().min(1).max(800, 'Message exceeds 800 character limit'),
     })
   ).min(1, 'At least one message is required'),
-  model: z.string().optional(),
+
 });
-
-/**
- * Validates available models on Groq to ensure no silent failures or invalid IDs
- */
-async function getVerifiedGroqModel(apiKey: string, preferredModel?: string): Promise<string> {
-  const defaultModel = 'llama-3.3-70b-versatile';
-  try {
-    const res = await fetch('https://api.groq.com/openai/v1/models', {
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-      },
-    });
-    if (!res.ok) {
-      throw new Error(`Failed to verify models on Groq (${res.status})`);
-    }
-    const data = await res.json();
-    const availableModelIds: string[] = (data.data || []).map((m: any) => m.id);
-
-    if (preferredModel && availableModelIds.includes(preferredModel)) {
-      return preferredModel;
-    }
-
-    if (availableModelIds.includes('llama-3.3-70b-versatile')) {
-      return 'llama-3.3-70b-versatile';
-    }
-    if (availableModelIds.includes('qwen-2.5-32b')) {
-      return 'qwen-2.5-32b';
-    }
-    if (availableModelIds.includes('llama-3.1-8b-instant')) {
-      return 'llama-3.1-8b-instant';
-    }
-    if (availableModelIds.length > 0) {
-      return availableModelIds[0];
-    }
-  } catch (err) {
-    console.warn('Groq model verification check error:', err);
-  }
-  return defaultModel;
-}
 
 export default async function handler(req: Request): Promise<Response> {
   if (req.method !== 'POST') {
@@ -128,10 +89,10 @@ export default async function handler(req: Request): Promise<Response> {
     );
   }
 
-  const { messages, model: requestedModel } = parseResult.data;
+  const { messages } = parseResult.data;
 
   // Verify model exists on Groq
-  const verifiedModel = await getVerifiedGroqModel(groqApiKey, requestedModel);
+
 
   const SYSTEM_PROMPT = `You are "Uzair.ai", the personal AI digital twin and technical representative of Muhammad Uzair.
 
@@ -170,9 +131,11 @@ CORE CONVERSATIONAL & ACCREDITATION RULES:
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: verifiedModel,
+        // The models endpoint also lists speech-only models in arbitrary order.
+        model: 'openai/gpt-oss-20b',
+        reasoning_effort: 'low',
         messages: formattedMessages,
-        max_tokens: 500,
+        max_completion_tokens: 1200,
         temperature: 0.6,
         stream: true,
       }),

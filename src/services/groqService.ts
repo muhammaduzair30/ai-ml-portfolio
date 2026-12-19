@@ -42,14 +42,17 @@ export function parseActionTag(text: string): { cleanedText: string; action: Age
   if (proposeMatch) {
     try {
       const payload = JSON.parse(proposeMatch[1]);
+      if (typeof payload.message !== 'string' || typeof payload.subject !== 'string') {
+        return {cleanedText: text.replace(proposeMatch[0], '').trim(), action: null};
+      }
       const cleaned = text.replace(proposeMatch[0], '').trim();
       return {
         cleanedText: cleaned,
         action: {
           type: 'PROPOSE_EMAIL',
           payload: {
-            name: payload.name || '',
-            email: payload.email || '',
+            name: '',
+            email: '',
             subject: payload.subject || 'Portfolio Inquiry',
             message: payload.message || '',
           },
@@ -131,6 +134,7 @@ export async function sendEmailViaServer(payload: {
 }): Promise<{ success: boolean; error?: string }> {
   try {
     const res = await fetch('/api/send-email', {
+      signal: AbortSignal.timeout(20000),
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

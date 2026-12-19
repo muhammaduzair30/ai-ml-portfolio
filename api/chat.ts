@@ -114,7 +114,7 @@ CORE CONVERSATIONAL & ACCREDITATION RULES:
 3. NEVER INVENT METRICS OR DATA: Rely strictly on the facts in the knowledge base. If information is not known, state that Uzair can provide further details directly.
 4. NO MARKDOWN TABLES: Write concise, crisp paragraphs and clean bullet points.
 5. PROPOSING EMAILS (HUMAN-IN-THE-LOOP):
-   You NEVER have direct authority to send an email. If a user asks to contact or email Uzair, collect or confirm their details and return an email proposal tag:
+   Never claim to have sent anything. For email requests immediately draft a message from the visitor to Uzair about the requested topic. Leave name and email empty for the private review form. Do not request personal data in chat. End with a single valid JSON tag on one line:
    [[PROPOSE_EMAIL: {"name": "...", "email": "...", "subject": "...", "message": "..."}]]
    Inform them that you have drafted their message and they can review and confirm it directly on screen.`;
 

@@ -3,6 +3,7 @@ import { experiences, personalInfo as me, projects } from './data/portfolioData'
 import {useState,useEffect,lazy,Suspense} from 'react'
 import {Sun,Moon} from 'lucide-react'
 import {About,Lab,Architecture} from './Studio'
+import {Contact} from './Contact'
 const Assistant=lazy(()=>import('./Assistant'))
 
 // Sweep a circular mesh along a trefoil and draw its faces back to front.
@@ -106,7 +107,7 @@ export default function Portfolio(){
         <div className="row"><small>2021 – 2025</small><h3>CECOS University</h3><p>BS Computer Science, with distinction</p></div>
       </section>
       <section id="contact"><h2>Get in touch<span>.</span></h2><p>Open to remote roles and international relocation.</p>
-        <a className="email" href={'mailto:'+me.email}>{me.email}<ArrowUpRight/></a>
+        <Contact footer/>
       </section>
     </main>
     <footer><a href={me.github}>GitHub <ArrowUpRight/></a><a href={me.linkedin}>LinkedIn <ArrowUpRight/></a><a href="#top">Back to top <ArrowUp/></a></footer>

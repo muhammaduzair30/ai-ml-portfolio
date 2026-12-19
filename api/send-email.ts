@@ -22,16 +22,7 @@ export default async function handler(req: Request): Promise<Response> {
   }
 
   // Recipient email MUST come strictly from server environment, never client input
-  const contactEmail = process.env.CONTACT_EMAIL;
-  if (!contactEmail) {
-    return new Response(
-      JSON.stringify({
-        error: 'CONTACT_EMAIL is not configured in server environment. Please set CONTACT_EMAIL in Vercel settings.',
-      }),
-      { status: 500, headers: { 'Content-Type': 'application/json' } }
-    );
-  }
-
+  const contactEmail = process.env.CONTACT_EMAIL || 'muhammaduzair2542@gmail.com';
   const clientIp = req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || 'anonymous';
 
   // Shared Rate Limiting via Upstash Redis
@@ -165,17 +156,20 @@ export default async function handler(req: Request): Promise<Response> {
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
+        Referer: 'https://muhammaduzair30.vercel.app/',
       },
       body: JSON.stringify({
         _subject: `[Uzair Portfolio In-Chat Inquiry] ${subject}`,
         Name: name,
-        Email: email,
+        email,
         Message: message,
         _template: 'table',
       }),
     });
 
-    if (formSubmitRes.ok) {
+    const result = await formSubmitRes.json().catch(() => null);
+    if (formSubmitRes.ok && (result?.success === true || result?.success === 'true') &&
+        !/activat|confirm your/i.test(result.message || '')) {
       return new Response(JSON.stringify({ success: true }), {
         status: 200,
         headers: { 'Content-Type': 'application/json' },

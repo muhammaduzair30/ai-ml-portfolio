@@ -9,7 +9,7 @@ export default defineConfig({
     configureServer(server) {
       const env = loadEnv(server.config.mode, server.config.root, '')
       process.env.GROQ_API_KEY ||= env.GROQ_API_KEY || env.VITE_GROQ_API_KEY || ''
-      server.middlewares.use('/api/chat', async (req, res) => {
+      for (const route of ['/api/chat','/api/send-email']) server.middlewares.use(route, async (req, res) => {
         if (req.method !== 'POST' || !req.headers['content-type']?.startsWith('application/json')) {
           res.writeHead(405).end()
           return
@@ -24,8 +24,8 @@ export default defineConfig({
               return
             }
           }
-          const handler = await server.ssrLoadModule('/api/chat.ts')
-          const response: Response = await handler.default(new Request('http://localhost/api/chat', {
+          const handler = await server.ssrLoadModule(route+'.ts')
+          const response: Response = await handler.default(new Request('http://localhost'+route, {
             method: 'POST', body, headers: {'Content-Type':'application/json'}
           }))
           res.writeHead(response.status, Object.fromEntries(response.headers))

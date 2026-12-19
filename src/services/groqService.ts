@@ -166,7 +166,7 @@ export async function streamChatViaServer({
       headers: {
         'Content-Type': 'application/json',
       },
-      signal: controller.signal,
+      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(30000)]),
       body: JSON.stringify({
         messages,
       }),

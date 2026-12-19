@@ -91,11 +91,11 @@ export const systemBlueprints: SystemBlueprint[] = [
     summary: "A unified AI gateway orchestrating LLMs, multi-modal embeddings, conversation memory buffers, and real-time telephony with interruption-aware audio streams.",
     diagram: [
       { id: "1", name: "Inbound Stream / Query", type: "input", description: "Voice audio stream (telephony) or multi-tenant REST payload", tech: "WebSockets / REST", latency: "~5ms" },
-      { id: "2", name: "Audio & Speech Engine", type: "process", description: "Streaming STT with interruption detection and speech activity monitoring", tech: "WebRTC / Audio Buffer", latency: "~45ms" },
+      { id: "2", name: "Voice activity", type: "process", description: "Detect speech and allow callers to interrupt playback", tech: "Asterisk / Node.js" },
       { id: "3", name: "Context & Memory Manager", type: "db", description: "Multi-turn session history, user preferences, and rolling context windowing", tech: "Redis / PostgreSQL", latency: "~8ms" },
-      { id: "4", name: "Hybrid RAG Engine", type: "process", description: "Dual-track semantic search + BM25 keyword matching fused via Reciprocal Rank Fusion", tech: "pgvector + SQLAlchemy", latency: "~30ms" },
-      { id: "5", name: "Agentic Worker Orchestrator", type: "model", description: "Configurable AI workers with tool execution, routing, and guardrails", tech: "LangGraph / LLM APIs", latency: "~180ms" },
-      { id: "6", name: "Real-Time Response Dispatch", type: "output", description: "Interruption-aware audio synthesis and low-latency JSON payload streaming", tech: "FastAPI Streaming", latency: "~35ms" }
+      { id: "4", name: "Document retrieval", type: "process", description: "Search documents within user permissions", tech: "Cloudflare Vectorize" },
+      { id: "5", name: "Tool selection", type: "model", description: "Route requests to specialist agents and their registered tools", tech: "Node.js" },
+      { id: "6", name: "Voice response", type: "output", description: "Stream audio back to the caller", tech: "OpenAI Realtime API" }
     ]
   },
   {
@@ -142,13 +142,13 @@ export const projects: Project[] = [
     longDescription: "The Central AI Platform serves as the backbone for VeevoTech's internal and client-facing AI capabilities. It centralizes LLM governance, hybrid RAG workflows, persistent conversation memory, configurable agentic workers, and a low-latency real-time AI telephony pipeline supporting bi-directional streaming audio with interruption awareness.",
     architectureHighlights: [
       "Engineered hybrid RAG workflows with semantic knowledge retrieval and context engineering.",
-      "Designed persistent memory-management components enabling context-aware multi-turn conversations.",
+      "Reduced prompt input tokens by 75–85% in tests with document-aware chunking.",
       "Developed configurable agentic AI workers with dynamic tool integration and multi-step execution graphs.",
       "Integrated real-time AI telephony workflows supporting streaming audio and interruption-aware call handling.",
-      "Built resilient FastAPI microservices orchestrating multi-tenant workloads."
+      "Separated tenant permission errors from service outages with per-tool circuit breakers."
     ],
-    metrics: ["5-6 Production Apps Served", "Sub-100ms Streaming Latency", "Multi-Agent Orchestration"],
-    technologies: ["FastAPI", "RAG", "LangChain", "LangGraph", "WebSockets", "PostgreSQL", "pgvector", "Python"],
+    metrics: ["Streaming turns under 2 seconds"],
+    technologies: ["Node.js", "OpenAI Realtime API", "Asterisk", "Cloudflare Vectorize", "RabbitMQ", "Python"],
     featured: true
   },
   {
@@ -164,7 +164,7 @@ export const projects: Project[] = [
       "Developed high-throughput person detection and multi-object tracking pipelines using D-FINE-N and ByteTrack.",
       "Integrated biometric facial verification combining SCRFD face alignment, ArcFace feature extraction, and MiniFASNet anti-spoofing.",
       "Implemented rule-based event analytics including virtual tripwires, spatial zone breach, occupancy counting, and loitering alerts.",
-      "Optimized inference pipelines for stable FPS across multi-camera streams."
+      "Reduced idle CPU load by 50–80% with motion gating."
     ],
     metrics: ["Real-time multi-camera tracking", "Anti-spoofing liveness check", "Zero false-positive zone rules"],
     technologies: ["PyTorch", "D-FINE-N", "ByteTrack", "OpenCV", "SCRFD", "ArcFace", "MiniFASNet", "FastAPI"],
@@ -188,7 +188,7 @@ export const projects: Project[] = [
     ],
     metrics: ["Dual-engine RRF Search", "Async Background Embeddings", "Multi-Tenant JWT Auth"],
     technologies: ["FastAPI", "PostgreSQL", "pgvector", "SQLAlchemy", "Google Gemini SDK", "SentenceTransformers", "Flutter"],
-    githubUrl: "https://github.com/muhammaduzair30/aiaa_frontend",
+    githubUrl: "https://github.com/muhammaduzair30/docmind-ai",
     featured: true
   },
   {
@@ -284,8 +284,8 @@ export const projects: Project[] = [
     ],
     metrics: ["Mathematically Unbeatable", "State-Space Pruning", "Cross-Platform GUI"],
     technologies: ["Dart", "Flutter", "Minimax Algorithm", "Game Theory"],
-    liveUrl: "https://lnkd.in/d-z5Ufpx",
-    githubUrl: "https://lnkd.in/dNKbQwiF",
+    liveUrl: "https://muhammaduzair30.github.io/tic-tac-toe/",
+    githubUrl: "https://github.com/muhammaduzair30/flutter-tic-tac-toe-AI",
     featured: false
   },
   {

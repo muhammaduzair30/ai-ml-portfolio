@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { PORTFOLIO_KNOWLEDGE } from '../content/portfolio-knowledge';
+import { projects } from '../src/data/portfolioData';
 
 export const config = {
   runtime: 'edge',
@@ -8,7 +9,7 @@ export const config = {
 const RequestSchema = z.object({
   messages: z.array(
     z.object({
-      role: z.enum(['user', 'assistant', 'system']),
+      role: z.enum(['user', 'assistant']),
       content: z.string().min(1).max(800, 'Message exceeds 800 character limit'),
     })
   ).min(1, 'At least one message is required'),
@@ -138,6 +139,9 @@ export default async function handler(req: Request): Promise<Response> {
 KNOWLEDGE BASE WITH SECTION IDENTIFIERS:
 ==================================================
 ${PORTFOLIO_KNOWLEDGE}
+
+Additional projects (cite with the bracketed ID):
+${projects.map(p => '[#'+p.id+'] '+p.title+' '+p.longDescription+' '+p.technologies.join(', ')).join('\n')}
 
 ==================================================
 CORE CONVERSATIONAL & ACCREDITATION RULES:

@@ -21,9 +21,9 @@ export const PORTFOLIO_KNOWLEDGE = `
 [SECTION: #case-study-central-ai]
 - System: Central AI Platform & Interruption-Aware AI Telephony Gateway
 - Problem: Multiple product lines were reimplementing LLM integrations with disconnected context windows and fragile API limits.
-- Solution: A centralized FastAPI microservices gateway with Redis context memory, LangChain/LangGraph dynamic routing, and WebSocket full-duplex telephony.
-- Audio Pipeline: 40ms sliding PCM buffers, streaming Whisper STT, Groq LPU inference, and sub-15ms AsyncIO task cancellation when user speaks over the bot.
-- Result: Sub-300ms voice-to-voice turnaround, zero voice overlap during human interruption.
+- Solution: Multi-tenant Node.js platform with agent tools and Cloudflare Vectorize. Structure-aware chunking reduced input tokens by 75–85% in tests.
+- Audio pipeline: Asterisk and OpenAI Realtime API connected through a Node.js media server with interruption handling.
+- Result: Voice turn time fell from 7.5–9.5 seconds to under 2 seconds.
 
 [SECTION: #case-study-cctv]
 - System: Real-Time CCTV Surveillance & Spatial Analytics

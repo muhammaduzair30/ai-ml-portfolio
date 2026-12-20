@@ -7,7 +7,7 @@ export const facts = {
   platform: ['central-ai-wrapper','Uzair built a shared platform with a Node.js SDK and REST APIs. Each assistant has its own tools and knowledge base. Conversation memory is scoped by organization, application, worker and user.'],
   vision: ['enterprise-cctv-vision','Uzair is the sole engineer on VT Vision, a pre-launch CCTV platform. D-FINE detects people and ByteTrack follows them across frames so the system can flag line crossings and loitering.'],
   cpu: ['enterprise-cctv-vision','Motion gating runs detection when movement occurs. This cut idle CPU load by 50–80%. Video runs at 15–25 FPS while inference runs at 1–3 FPS.'],
-  databases: ['enterprise-cctv-vision','VT Vision uses MongoDB behind a Node.js API and buffers events locally in SQLite during network interruptions.'],
+  databases: ['enterprise-cctv-vision','VT Vision uses MongoDB behind a Node.js API and buffers events locally in SQLite during network interruptions. Only event buffering is confirmed offline. Full offline operation and automatic synchronization are unverified.'],
   rag: ['docmind-ai','In DocMind, Uzair combined PostgreSQL full-text search with pgvector similarity search. Reciprocal rank fusion merges the two rankings so both exact terms and paraphrases can surface useful PDF passages for Gemini.'],
   python: ['docmind-ai','Uzair used Python and FastAPI for DocMind and built a Python inference engine for VT Vision.'],
   mobile: ['experience','During his internship, Uzair built a Windows point-of-sale app and mobile apps for home services using Flutter, Riverpod and REST APIs.'],
@@ -66,37 +66,13 @@ export function compare(job:string){
     '**Needs confirmation**\n'+(missing.length?missing.join(', ')+'. ':'')+'Other unlisted requirements remain unverified.',
     '**Interview question**\n'+(/python|api/i.test(job)?'How did you isolate tenant data and test the FastAPI endpoints in DocMind?':'Which project best demonstrates the hardest requirement here, and what did you personally deliver?')].join('\n\n')
 }
-function draft(subject:string,body:string){
-  return 'Review your draft before sending.\n[[PROPOSE_EMAIL: '+JSON.stringify({subject,message:'Hi Uzair,\n\n'+body})+']]'
-}
-const clarify='Did you mean “good boy,” or are you asking how good Uzair is at AI?'
-const personal='You’ll have to ask his friends about that one 😄 I can tell you what he’s built, though.'
-const jokes=[
-  'Why did the developer go broke? He used up all his cache.',
-  'I asked the computer vision model to watch my coffee. It immediately spotted a mug shot.',
-  'Why did the database administrator leave the restaurant? Too many tables and no joins.'
-]
-function joke(history:string){
-  return jokes.find(line=>!history.includes(line))??jokes[0]
-}
-
-// Model output is a dialogue act or a list of evidence IDs, never public prose.
-export function conversation(raw:string,q:string,history=''){
-  const choice=raw.trim()
-  if(choice==='personal')return personal
-  if(choice==='clarify')return 'I’m not sure what you mean. Are you asking about Uzair’s work or something else?'
-  if(choice==='joke')return joke(history)
-  if(choice==='thanks')return 'Glad I could help! Good luck with your search.'
-  if(choice==='greeting')return 'Hey! What would you like to know about Uzair?'
-  if(choice==='redirect')return 'I stick to Uzair’s work here. Want to explore a project or ask about hiring him?'
-  if(choice==='unknown')return unknown
-  const ids=choice.split(/[,\s]+/)
-  if(ids.length<=2 && ids.every(id=>Object.hasOwn(facts,id)))return render(ids,q)
-  return recover(q,history)
-}
-
-export function recover(q:string,history=''){
-  if(/\b(joke|funny|laugh)\b/i.test(q))return joke(history)
+export function recover(q:string,prior=''){
+  if(/draft|compose|Previous draft:|interview invitation/i.test(q+' '+prior))
+    return 'I couldn’t finish the draft. You can still write to Uzair directly using Write email below.'
+  if(/\b(it|that|this|those|again|simpler|rephrase)\b/i.test(q)){
+    if(/docmind|pgvector/i.test(prior))return 'DocMind searches both for the words you typed and for passages that mean the same thing. [#docmind-ai]'
+    if(/vt vision|sqlite/i.test(prior))return 'VT Vision keeps events on the device in SQLite when the network goes down. [#enterprise-cctv-vision]'
+  }
   if(/\b(docmind|pdf|rag)\b/i.test(q))return render(['rag'],q)
   if(/\b(voice|telephone|telephony)\b/i.test(q))return render(['voice'],q)
   if(/\b(vision|camera|cctv)\b/i.test(q))return render(['vision'],q)
@@ -105,42 +81,14 @@ export function recover(q:string,history=''){
   return 'I couldn’t match that to a portfolio detail. Could you ask about a specific skill or project?'
 }
 
-export function route(q:string,previous='',history=previous){
-  const text=q.trim()
+export function route(q:string){
   if(q.startsWith(jobPrefix)||/full job description|job description[\s\S]*requirements/i.test(q))return compare(q.replace(jobPrefix,''))
-  if(/\bgood\s+(b|bo)\s*[?.!]*$/i.test(text))return clarify
-  if(/\bgood\s+(boy+|guy|person|man|dude)\b/i.test(text))return personal
-  if(/^(ai|his work|engineering)[.!?]*$/i.test(text)&&previous.includes('good boy'))return route('good at AI')
-  if(/make me laugh|tell me a joke|another joke/i.test(q))return joke(history)
   if(/\b(code|script|snippet|qr codes?|homework|recipe)\b/i.test(q)&&!/explain|how did|his code|source code/i.test(q))
     return 'I can explain how Uzair built his projects. For example, would you like to see how DocMind searches PDFs?'
-  if(/^(yes|yeah|sure)[!. ]*$/i.test(text))return 'You can explore his work, paste a role under Compare a job, or ask me to draft an invitation.'
-  if(/^(make it shorter|shorten it|make it more formal)[.!]?$/i.test(text)&&previous.includes('Previous draft:')){
-    try{
-      const old=JSON.parse(previous.split('Previous draft: ').at(-1)!)
-      if(typeof old.message==='string'&&typeof old.subject==='string'&&old.message.startsWith('Hi Uzair,\n\n')){
-        const body=old.message.slice(11)
-        return draft(old.subject,/formal/i.test(text)?'I hope you are well. '+body:body.split(/(?<=[.!?])\s+/)[0])
-      }
-    }catch{ return unknown }
-  }
-  if(/interview (invitation|invite)|invite .*interview|interview.*(email|message)|(?:draft|send|write).*interview/i.test(q)){
-    const day=text.match(/\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b/i)
-    return draft('Interview invitation','I’d like to invite you to an interview'+(day?' on '+day[0]:'')+'. Could you share your availability?')
-  }
-  if(/^(please )?(draft|compose|write|send).*(email|message|mail)/i.test(q)||previous.includes('tell Uzair?')){
-    const note=text.replace(/^.*?\b(?:saying|say|that says|about|regarding|asking|:)\s+/i,'')
-    if(note===text&&!previous.includes('tell Uzair?'))return 'What would you like to tell Uzair?'
-    if(note.length>1500||/[\[\]]/.test(note))return 'Please use Write email below to enter the full message.'
-    return draft('Portfolio inquiry',/about|regarding/i.test(text)?'I’d like to discuss '+note+'. Could we connect?':note)
-  }
-  if(/salary|salry|compensation|notice period|currently remote/i.test(q))return render(['availability'],q)
+  if(q.length>1200)return 'For long job descriptions, choose Compare a job. Otherwise please shorten the question.'
+  if(/how many (customers|users|clients|tenants)|customer count|active users/i.test(q))return 'Uzair hasn’t published user or customer counts. I can explain the technical design, but I can’t verify adoption figures.'
+  if(/salary|salry|compensation|notice period|currently remote/i.test(q)&&!/draft|write|email/i.test(q))return render(['availability'],q)
   if(/years? of|how (many|long).*experience/i.test(q))return render(['experience'])
   const unsupported=gaps.filter(([pattern])=>pattern.test(q)).map(([,name])=>name)
   if(unsupported.length)return 'I can’t confirm '+unsupported.join(', ')+' from Uzair’s portfolio. '+unknown
-  if(/strongest|good (at( ai| machine learning)?|engineer)|strengths/i.test(q)&&!/good at (?!ai\b|machine learning)/i.test(q))
-    return 'I’d say applied AI is one of his strengths. He brought voice response times down from 7.5–9.5 seconds to under two by streaming calls. [#central-ai-wrapper]\n\nOn VT Vision, his pre-launch camera analytics project, he cut idle CPU load by 50–80% by running detection when movement occurs. [#enterprise-cctv-vision]'
-  if(/reduce.*cpu|motion gating/i.test(q))return render(['cpu'])
-  if(q.length>1200)return 'For long job descriptions, choose Compare a job. Otherwise please shorten the question.'
 }
-

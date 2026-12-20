@@ -90,12 +90,12 @@ export const systemBlueprints: SystemBlueprint[] = [
     tag: "Production Platform @ VeevoTech",
     summary: "A unified AI gateway orchestrating LLMs, multi-modal embeddings, conversation memory buffers, and real-time telephony with interruption-aware audio streams.",
     diagram: [
-      { id: "1", name: "Inbound Stream / Query", type: "input", description: "Voice audio stream (telephony) or multi-tenant REST payload", tech: "WebSockets / REST", latency: "~5ms" },
-      { id: "2", name: "Voice activity", type: "process", description: "Detect speech and allow callers to interrupt playback", tech: "Asterisk / Node.js" },
-      { id: "3", name: "Context & Memory Manager", type: "db", description: "Multi-turn session history, user preferences, and rolling context windowing", tech: "Redis / PostgreSQL", latency: "~8ms" },
-      { id: "4", name: "Document retrieval", type: "process", description: "Search documents within user permissions", tech: "Cloudflare Vectorize" },
-      { id: "5", name: "Tool selection", type: "model", description: "Route requests to specialist agents and their registered tools", tech: "Node.js" },
-      { id: "6", name: "Voice response", type: "output", description: "Stream audio back to the caller", tech: "OpenAI Realtime API" }
+      { id: "1", name: "Configure a worker", type: "input", description: "Choose a model, set instructions and connect the tools and knowledge the worker needs.", tech: "Admin panel" },
+      { id: "2", name: "Connect an app", type: "process", description: "The application uses the worker ID to start a conversation through the SDK. A server can also call the REST API directly.", tech: "Node.js / REST" },
+      {"id":"3","name":"Recall context","type":"db","description":"Memory is scoped to the organisation, application, worker and user. New facts replace outdated ones within a fixed token budget.","tech":"Tenant isolation"},
+      {"id":"4","name":"Find evidence","type":"process","description":"When a question needs documents, retrieval checks organisation, channel and user permissions.","tech":"Cloudflare Vectorize"},
+      {"id":"5","name":"Route the task","type":"model","description":"A supervisor delegates tasks to specialist workers, which can call tools to complete actions such as submitting a form.","tech":"Tool routing"},
+      {"id":"6","name":"Reply","type":"output","description":"The platform removes internal tool traces before returning an answer to the customer.","tech":"Chat and voice"}
     ]
   },
   {
@@ -105,12 +105,12 @@ export const systemBlueprints: SystemBlueprint[] = [
     tag: "R&D Enterprise System",
     summary: "High-throughput edge & server video pipeline running person detection, multi-object tracking, anti-spoofing face recognition, and polygon-based spatial zone rules.",
     diagram: [
-      { id: "1", name: "RTSP Camera Ingestion", type: "input", description: "Multi-stream RTSP feed decoder with frame-dropping safeguards", tech: "OpenCV / GStreamer", latency: "~10ms" },
-      { id: "2", name: "Person & Object Detection", type: "model", description: "Real-time bounding box detection using high-performance D-FINE-N architecture", tech: "D-FINE-N / TensorRT", latency: "~12ms" },
-      { id: "3", name: "Multi-Object Tracking", type: "process", description: "Temporal association and trajectory smoothing with Kalman filter motion estimation", tech: "ByteTrack", latency: "~4ms" },
-      { id: "4", name: "Facial Feature & Anti-Spoofing", type: "model", description: "SCRFD face alignment, MiniFASNet liveness check, and ArcFace 512D embedding match", tech: "SCRFD + ArcFace", latency: "~18ms" },
-      { id: "5", name: "Spatial Zone & Loitering Rules", type: "process", description: "Virtual polygon breach checks, dwell-time counters, and restricted-area monitoring", tech: "Shapely / Custom Rules", latency: "~2ms" },
-      { id: "6", name: "Event & Incident Dispatch", type: "output", description: "Instant alert webhooks, snapshot evidence logging, and live WebSocket telemetry", tech: "FastAPI / WebSocket", latency: "~15ms" }
+      { id: "1", name: "RTSP Camera Ingestion", type: "input", description: "Multi-stream RTSP feed decoder with frame-dropping safeguards", tech: "OpenCV / GStreamer" },
+      { id: "2", name: "Person & Object Detection", type: "model", description: "Real-time bounding box detection using high-performance D-FINE-N architecture", tech: "D-FINE-N / TensorRT" },
+      { id: "3", name: "Multi-Object Tracking", type: "process", description: "Temporal association and trajectory smoothing with Kalman filter motion estimation", tech: "ByteTrack" },
+      { id: "4", name: "Facial Feature & Anti-Spoofing", type: "model", description: "SCRFD face alignment, MiniFASNet liveness check, and ArcFace 512D embedding match", tech: "SCRFD + ArcFace" },
+      { id: "5", name: "Security rules", type: "process", description: "Check the active schedule, zone, crossing direction and dwell time against the operator’s policy.", tech: "Rule engine" },
+      { id: "6", name: "Event & Incident Dispatch", type: "output", description: "Deliver alerts through signed webhooks and retain incident clips for review.", tech: "FastAPI / WebSocket" }
     ]
   },
   {
@@ -134,18 +134,17 @@ export const projects: Project[] = [
   {
     id: "central-ai-wrapper",
     title: "Central AI Platform (AI Wrapper)",
-    subtitle: "Enterprise AI Infrastructure Powering 5-6 Company Apps",
+    subtitle: "Configurable AI workers for chat and voice",
     category: "llm",
     categoryLabel: "LLM Platform / Telephony",
     badge: "VeevoTech Production",
-    description: "Architected and maintain the core centralized AI platform at VeevoTech, serving shared AI capabilities across 5+ company applications.",
-    longDescription: "The Central AI Platform serves as the backbone for VeevoTech's internal and client-facing AI capabilities. It centralizes LLM governance, hybrid RAG workflows, persistent conversation memory, configurable agentic workers, and a low-latency real-time AI telephony pipeline supporting bi-directional streaming audio with interruption awareness.",
+    description: "I designed and maintain VeevoTech’s platform for building AI workers. Developers can configure their own workers in the admin panel and connect them to their apps through our Node.js SDK.",
+    longDescription: "For some applications, I set up the worker myself. I choose the model, write its instructions, connect its knowledge base and register the tools it needs to perform tasks like submitting a form in chat. Live examples include the ChargeX WhatsApp assistant and the assistant on veevotech.com.",
     architectureHighlights: [
-      "Engineered hybrid RAG workflows with semantic knowledge retrieval and context engineering.",
-      "Reduced prompt input tokens by 75–85% in tests with document-aware chunking.",
-      "Developed configurable agentic AI workers with dynamic tool integration and multi-step execution graphs.",
-      "Integrated real-time AI telephony workflows supporting streaming audio and interruption-aware call handling.",
-      "Separated tenant permission errors from service outages with per-tool circuit breakers."
+      "A supervisor routes tasks to specialist workers and their registered tools.",
+      "I designed four levels of memory so each organisation, application, worker and user has a separate context.",
+      "Splitting documents by structure reduced prompt input tokens by 75–85% in tests.",
+      "I added per-tool circuit breakers so a permissions error for one tenant does not register as a service outage."
     ],
     metrics: ["Streaming turns under 2 seconds"],
     technologies: ["Node.js", "OpenAI Realtime API", "Asterisk", "Cloudflare Vectorize", "RabbitMQ", "Python"],
@@ -153,20 +152,21 @@ export const projects: Project[] = [
   },
   {
     id: "enterprise-cctv-vision",
-    title: "Enterprise CCTV Video Analytics & Spatial AI",
+    title: "VT Vision · Video security",
     subtitle: "Intelligent Video Monitoring & Real-Time Event Analytics",
     category: "vision",
     categoryLabel: "Computer Vision & Video",
     badge: "Enterprise R&D",
-    description: "Leading the technical development of an enterprise computer-vision platform for intelligent CCTV surveillance and automated spatial security analytics.",
-    longDescription: "Spearheading the engineering of an end-to-end video analytics engine that processes multi-stream CCTV footage in real-time. Combines modern D-FINE-N detector with ByteTrack temporal tracking, SCRFD face detection, MiniFASNet anti-spoofing liveness verification, ArcFace identity matching, and geometric spatial polygon zone rules for restricted area intrusion and loitering detection.",
+    description: "As the sole engineer on VT Vision, I built a pre-launch video security platform that turns CCTV feeds into incident alerts. Operators draw restricted zones, set schedules and define what should trigger an alert, from after-hours entry to loitering.",
+    longDescription: "Security Copilot turns a plain-language policy into a draft rule for an operator to review. A rule can flag an unauthorised visitor in a restricted room or an assigned desk left empty for too long. Operators can acknowledge the alert and review clips from before and after the event.",
     architectureHighlights: [
-      "Developed high-throughput person detection and multi-object tracking pipelines using D-FINE-N and ByteTrack.",
-      "Integrated biometric facial verification combining SCRFD face alignment, ArcFace feature extraction, and MiniFASNet anti-spoofing.",
-      "Implemented rule-based event analytics including virtual tripwires, spatial zone breach, occupancy counting, and loitering alerts.",
-      "Reduced idle CPU load by 50–80% with motion gating."
+      "I built the React console, the Node.js API with role-based access and the Python inference engine that runs on site.",
+      "D-FINE detects people and ByteTrack follows them across frames. The rule engine checks direction and time spent inside a zone, filtering out brief movements at the boundary.",
+      "I added face recognition with anti-spoofing checks. The same platform supports attendance, office occupancy and retail footfall reporting.",
+      "If the camera feed goes stale, the rule engine pauses absence checks. It preserves the operator’s acknowledgement and resolves the alert when the assigned person returns.",
+      "Camera credentials stay on site. During a network outage, the edge device queues events locally and retries delivery when the connection returns."
     ],
-    metrics: ["Real-time multi-camera tracking", "Anti-spoofing liveness check", "Zero false-positive zone rules"],
+    metrics: ["Real-time multi-camera tracking", "Anti-spoofing liveness check", "Scheduled zone and loitering alerts"],
     technologies: ["PyTorch", "D-FINE-N", "ByteTrack", "OpenCV", "SCRFD", "ArcFace", "MiniFASNet", "FastAPI"],
     featured: true
   },
@@ -194,17 +194,16 @@ export const projects: Project[] = [
   {
     id: "aiaa-agent",
     title: "AIAA – AI Job Application & Resume Matching Agent",
-    subtitle: "Agentic Candidate Shortlisting & Semantic Match Intelligence",
+    subtitle: "Job matching and application drafting",
     category: "agentic",
     categoryLabel: "Agentic AI & NLP",
     badge: "Agentic Platform",
     description: "Autonomous career agent utilizing Pinecone vector retrieval, Google Gemini, and LangChain/LangGraph for semantic job matching and automated cover letters.",
     longDescription: "An intelligent platform combining resume parsing, job-description matching, and semantic similarity. Implements weighted candidate scoring, explainable matching insights, and explored agentic workflow patterns for structured multi-stage resume evaluation.",
     architectureHighlights: [
-      "Pinecone vector infrastructure for high-dimensional semantic candidate-job alignment.",
-      "LangGraph agentic evaluation loop with multi-step reasoning and criteria validation.",
-      "Automated personalized cover letter generation with explainable qualification rationale.",
-      "High-performance FastAPI microservice backend connected to Flutter client."
+      "I combined Pinecone cosine similarity with Gemini’s assessment of required and optional skills.",
+      "Access and refresh tokens protect the FastAPI backend used by the Flutter app.",
+      "I deployed the service on Render using Docker."
     ],
     metrics: ["Vector Semantic Scoring", "Explainable Insights", "LangGraph Workflow"],
     technologies: ["LangGraph", "LangChain", "FastAPI", "Pinecone", "Gemini API", "PostgreSQL", "Flutter"],

@@ -2,8 +2,11 @@ import { ArrowDown, ArrowUpRight, ArrowUp, Plus, Download } from 'lucide-react'
 import { experiences, personalInfo as me, projects } from './data/portfolioData'
 import {useState,useEffect,lazy,Suspense} from 'react'
 import {Sun,Moon} from 'lucide-react'
-import {About,Lab,Architecture} from './Studio'
+import {Lab} from './Lab'
+import {About,Expertise,Architecture} from './Studio'
 import {Contact,Connect} from './Contact'
+import {ProjectArt} from './ProjectArt'
+import './showcase.css'
 const Assistant=lazy(()=>import('./Assistant'))
 
 // Sweep a circular mesh along a trefoil and draw its faces back to front.
@@ -32,10 +35,9 @@ function knot() {
 }
 const mesh = knot()
 const work = [
-  ['central-ai-wrapper','Shared AI platform','I built a common API for five VeevoTech applications to retrieve documents, remember conversations and handle live calls.','Callers can interrupt the voice assistant mid-sentence. I connected Asterisk to the OpenAI Realtime API through Node.js, cutting turn time from 7.5–9.5 seconds to under 2 seconds.'],
-  ['enterprise-cctv-vision','VT Vision','As the sole engineer on this pre-launch platform, I built a system that flags events across camera feeds when someone crosses a virtual line or enters a restricted area.','D-FINE-N locates people in each frame. ByteTrack links detections over time, so the system can check each trajectory against an operator’s boundaries.'],
-  ['docmind-ai','DocMind','I combined keyword and semantic search so readers can find passages in PDFs by exact terms or by meaning.','The pipeline parses documents and indexes embeddings in PostgreSQL with pgvector. Gemini Flash uses the retrieved passages to answer questions.'],
-  ['aiaa-agent','Résumé matching agent','I built a tool that compares résumés with job descriptions to help recruiters shortlist applicants.','Semantic matching lets the tool compare related skills even when applicants use different wording from the job description.']
+  ["central-ai-wrapper","Central AI Platform (AI Wrapper)","I designed and maintain VeevoTech’s platform for building AI workers. Developers can configure their own workers in the admin panel and connect them to their apps through our Node.js SDK.","For some applications, I set up the worker myself. I choose the model, write its instructions, connect its knowledge base and register the tools it needs to perform tasks like submitting a form in chat. Live examples include the ChargeX WhatsApp assistant and the assistant on veevotech.com."],
+  ['docmind-ai','DocMind AI','I built a document Q&A app that lets people search PDFs in their own words. It combines keyword and similarity search so a precise part number and a loosely phrased question can both lead to the right passage.','I split documents along paragraph and sentence boundaries to keep related ideas together. A background worker generates embeddings after upload. Each search stays within the user’s organisation, and I log model version, latency and token use for each call.'],
+  ['aiaa-agent','AI Job Application Agent','I built an agent that compares a CV with a job posting, distinguishes missing requirements from optional skills and drafts a tailored CV and cover letter.','Applicants can start with a job URL. Pinecone scores how closely the CV matches the role, then Gemini evaluates the requirements. I cache embeddings by content hash so repeat submissions avoid unnecessary API calls.']
 ]
 
 export default function Portfolio(){
@@ -49,7 +51,7 @@ export default function Portfolio(){
     function visit(){
       const id=location.hash.slice(1)
       if(!projects.some(p=>p.id===id)) return
-      setAll(true)
+      if(!work.some(row=>row[0]===id))setAll(true)
       requestAnimationFrame(()=>{
         const target=document.getElementById(id)
         if(target instanceof HTMLDetailsElement){
@@ -64,7 +66,7 @@ export default function Portfolio(){
   },[])
   return <div id="top">
     <header><a className="brand" href="#top">MU<span>.</span></a>
-      <nav><a href="#work">Work</a><a href="#lab">Lab</a><a href="#about">About</a><a href="#experience">Experience</a><a href="#contact">Contact <ArrowUpRight/></a>
+      <nav><a href="#work">Work</a><a href="#experience">Experience</a><a href="#lab">Lab</a><a href="#about">About</a><a href="#contact">Contact <ArrowUpRight/></a>
       <button aria-label="Dark mode" aria-pressed={dark} onClick={()=>setDark(!dark)}>{dark?<Sun/>:<Moon/>}</button></nav>
     </header>
     <main>
@@ -72,25 +74,41 @@ export default function Portfolio(){
         <div className="intro">
           <small><i/>{me.role}</small>
           <h1>Muhammad<br/>Uzair<span>.</span></h1>
-          <p>I build voice assistants, document search tools and real-time computer vision systems at VeevoTech in Peshawar, Pakistan.</p>
+          <p>I build AI systems that handle live calls, search documents and interpret video. I work on the AI platform at <strong>VeevoTech</strong> in Peshawar, Pakistan.</p>
+          <a className="available" href="#hiring">Open to remote roles and international relocation</a>
           <div className="actions"><a className="button" href="#work">View work <ArrowDown/></a><a href={me.cvUrl} download>Download CV <Download/></a></div>
         </div>
-        <figure aria-hidden="true" onPointerMove={e=>{
+        <figure onPointerMove={e=>{
+          if(e.pointerType!=='mouse'||e.buttons)return
           const box=e.currentTarget.getBoundingClientRect()
           const x=(e.clientX-box.left)/box.width-.5, y=(e.clientY-box.top)/box.height-.5
-          e.currentTarget.style.setProperty('--rotation','rotateX('+(-y*42)+'deg) rotateY('+x*42+'deg) rotate('+x*26+'deg)')
+          e.currentTarget.style.setProperty('--rotation','rotateX('+(-y*12)+'deg) rotateY('+x*12+'deg)')
         }} onPointerLeave={e=>e.currentTarget.style.removeProperty('--rotation')}>
-          <svg viewBox="-270 -245 540 510"><g transform="rotate(18)" fill="var(--paper)" stroke="var(--ink)" strokeWidth="1.1" strokeLinejoin="round">{mesh}</g></svg>
-          <figcaption>Fig. 01 &nbsp; / &nbsp; Trefoil knot</figcaption>
+          <svg aria-hidden="true" viewBox="-270 -245 540 510"><circle r="196" cy="10" fill="var(--accent)"/><g transform="rotate(18)" fill="var(--paper)" stroke="var(--ink)" strokeWidth="1.1" strokeLinejoin="round">{mesh}</g></svg>
+          <figcaption><a href="#lab-tracking">Try the security demo <ArrowUpRight/></a></figcaption>
         </figure>
       </section>
+      <div className="results">
+        <a href="#central-ai-wrapper"><strong>&lt;2 s</strong>Voice response time, down from 7.5–9.5 s<ArrowUpRight/></a>
+        <a href="#central-ai-wrapper"><strong>75–85%</strong>Fewer prompt tokens in retrieval tests<ArrowUpRight/></a>
+        <a href="#enterprise-cctv-vision"><strong>50–80%</strong>Lower idle CPU load in VT Vision<ArrowUpRight/></a>
+      </div>
       <section id="work"><h2>{all?'All projects':'Selected work'}<span>.</span></h2>
         {projects.slice(0,all?projects.length:4).map((project,i)=>{
           const {id}=project
           const [,title,summary,detail]=work.find(w=>w[0]===id)??[id,project.title,project.description,project.longDescription]
-          return <details key={id} id={id}><summary><small>0{i+1}</small><h3>{title}</h3><p>{summary}</p><Plus/></summary>
+          return <details key={id} id={id}><summary className={i<4?'feature':''}>
+            {i<4?<><ProjectArt index={i}/><div><small>0{i+1} &nbsp; / &nbsp; {['AI workers & orchestration','Computer vision','Document search','Applied NLP'][i]}</small>
+              <h3>{title}</h3><p>{summary}</p>
+              <b>{['Node.js · Cloudflare Vectorize · RabbitMQ','Python · ByteTrack · WebRTC','FastAPI · pgvector · Gemini','Pinecone · Gemini · Flutter'][i]}</b></div></>:<><small>0{i+1}</small><h3>{title}</h3><p>{summary}</p></>}
+            <Plus/></summary>
             <article><div className="split"><div><small>Approach</small><p>{detail}</p></div>
             <div><small>Implementation</small><ul>{project.architectureHighlights.map(h=><li key={h}>{h}</li>)}</ul></div></div>
+            {i<3&&<div className="caseEvidence">
+              {i===0?<><div><small>Voice turn time · seconds</small><label>Batch prototype · 7.5–9.5 s</label><div className="measure"/><label>Streaming · under 2 s</label><div className="measure fast"/></div><div><p>I connected Asterisk to the OpenAI Realtime API through a Node.js media server. Streaming lets callers interrupt the assistant mid-sentence.</p><a href="#lab-agents">Step through an agent request ↗</a><a href="#lab-voice">Try interrupting a call ↗</a></div></>:
+              i===1?<><p>Motion gating lowered idle CPU load by 50–80%. I kept live video at 15–25 FPS while running detection at 1–3 FPS.</p><a href="#lab-tracking">Simulate security rules ↗</a></>:
+              <><p>Exact search can find a part number. Similarity search can find the same issue described in different words. Reciprocal rank fusion combines both lists.</p><a href="#lab-retrieval">Search a sample manual ↗</a></>}
+            </div>}
             {i<3&&<Architecture index={i}/>}
             <small>{project.technologies.join(' · ')}</small>
             {project.githubUrl && project.githubUrl!==me.github && <a href={project.githubUrl}>View on GitHub <ArrowUpRight/></a>}
@@ -99,12 +117,20 @@ export default function Portfolio(){
         })}
         <button className="more" aria-expanded={all} onClick={()=>setAll(!all)}>{all?'Show featured only':'View all nine projects'} {all?<ArrowUp/>:<ArrowDown/>}</button>
       </section>
-      <Lab/>
-      <About/>
       <section id="experience"><h2>Experience<span>.</span></h2>
         {experiences.map(job=><details key={job.id}><summary className="row"><small>{job.period}</small><h3>{job.company}</h3><p>{job.role}</p><Plus/></summary>
         <div className="achievements"><p>{job.description}</p>{job.products.map(product=><div key={product.name}><h4>{product.name}</h4><ul>{product.points.map(point=><li key={point}>{point}</li>)}</ul></div>)}</div></details>)}
         <div className="row"><small>2021 – 2025</small><h3>CECOS University</h3><p>BS Computer Science, with distinction</p></div>
+      </section>
+      <Expertise/>
+      <Lab/>
+      <About/>
+      <section id="hiring" className="split">
+        <div><small>For recruiters</small><h2>Working with me<span>.</span></h2><p>Based in Peshawar, Pakistan. Open to remote roles and international relocation.</p>
+        <div className="actions"><a className="button" href={me.cvUrl} download>Download CV <Download/></a><a href="#contact">Get in touch <ArrowUpRight/></a></div></div>
+        <dl><dt>Current role</dt><dd>{me.role} at VeevoTech</dd>
+        <dt>Focus</dt><dd>Language models, computer vision and AI infrastructure</dd>
+        <dt>Education</dt><dd>BS Computer Science, CECOS University · Distinction · 3.74/4.00</dd></dl>
       </section>
       <section id="contact"><h2>Get in touch<span>.</span></h2><p>Open to remote roles and international relocation.</p>
         <Connect/>

@@ -1,0 +1,49 @@
+.hero{padding-block:clamp(44px,4vw,70px);border:0}
+.intro strong{color:var(--ink)}
+.results{display:grid;grid-template-columns:repeat(3,1fr);border-block:var(--line);padding-block:30px}
+.results a{position:relative;display:block;width:auto;padding:0 8%;font-size:14px;line-height:1.6;color:var(--muted);font-weight:500}
+.results a+a{border-left:var(--line)}
+.results a:first-child{padding-left:0}
+.results strong{display:block;font-size:clamp(34px,3.4vw,50px);letter-spacing:-.065em;color:var(--ink);line-height:1.25;margin-bottom:8px}
+.results svg{position:absolute;right:9%;top:10px;color:var(--accent);width:21px}
+.results a:hover strong{color:var(--accent)}
+#work details{scroll-margin-top:20px}
+#work .feature{grid-template-columns:33% 1fr 46px;gap:5%;padding:32px 0}
+.feature .art{width:100%;border-radius:12px}
+.feature h3{margin:8px 0 12px;font-size:clamp(28px,2.6vw,42px)}
+.feature small{color:var(--muted);font-size:11px}
+.feature b{display:block;margin-top:16px;font-size:13px;font-weight:600}
+.feature>svg:last-child{border:var(--line);border-radius:50%;width:46px;height:46px;padding:10px}
+.feature:hover>svg:last-child{border-color:var(--accent)}
+@media(max-width:800px){
+.results{padding:18px 0}
+.results a{font-size:12px;padding:0 9%}
+.results strong{font-size:clamp(20px,5.7vw,34px)}
+.results svg{display:none}
+#work .feature{display:grid;grid-template-columns:1fr 38px;gap:20px 10px;align-items:start}
+.feature .art{grid-column:1/-1;grid-row:1}
+.feature>svg:last-child{grid-column:2;grid-row:2;width:38px;height:38px;padding:8px}
+.feature h3{font-size:26px}
+.feature b{font-size:12px}
+}
+@media(max-width:480px){
+.hero{padding:34px 0 22px}
+figure{width:74%;margin-top:24px}
+.results{grid-template-columns:1fr;gap:12px}
+.results a,.results a:first-child{padding:0 18px 0 0;display:grid;grid-template-columns:29% 1fr;align-items:center}
+.results a+a{border:none}
+.results strong{margin:0}
+.results svg{display:block;right:0;top:0;width:15px}
+}
+@media(max-width:365px){.results strong{font-size:18px}}
+@media(prefers-reduced-motion:no-preference){
+
+
+.results a:hover svg{transform:translate(2px,-2px)}
+}
+
+@media (prefers-reduced-motion:no-preference){
+  .feature:is(:hover,:focus-visible) .routePulse,details[open] .routePulse{animation:routeFlow 2s linear 2}
+  @keyframes routeFlow{to{stroke-dashoffset:-48}}
+}
+@media (prefers-reduced-motion:reduce){summary > .lucide-plus{transition:none}}

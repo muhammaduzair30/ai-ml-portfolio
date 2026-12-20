@@ -16,6 +16,9 @@ try{
   global.fetch=async()=>{calls++;return new Response('provider error',{status:400})}
   assert.match(await ask('How does DocMind work?'),/pgvector/)
   assert.equal(calls,1)
+  assert.match(await ask('TELL ME ABOUT UZAIR'),/VeevoTech/)
+  assert.match(await ask('is uzair good at his work'),/voice/i)
+  assert.match(await ask('what skill he has'),/Python/)
   assert.equal((await post([])).status,400)
   const {validateReply,evidenceFor}=await server.ssrLoadModule('/content/conversation.ts')
   const {recover}=await server.ssrLoadModule('/content/grounded.ts')
@@ -23,6 +26,14 @@ try{
   assert.match(evidenceFor(['internet drops']),/SQLite/)
   assert.match(evidenceFor(['manual','paraphrase']),/DocMind/)
   const answer=(text,sources)=>JSON.stringify({type:'answer',text,sources})
+  const refs=['background','experience','voice','retrieval','platform','vision','rag','python','mobile','gesture','game','skills']
+  for(const count of [4,12]){
+    const reply=validateReply(answer('Uzair works at VeevoTech.',refs.slice(0,count)),'')
+    assert.match(reply,/VeevoTech/)
+    assert.equal(reply.match(/\[#/g).length,2)
+  }
+  assert.doesNotMatch(validateReply(answer('Unsupported claim',[...refs,'invented']),''),/Unsupported claim/)
+  assert.match(evidenceFor(['DocMind','TELL ME ABOUT UZAIR']),/VeevoTech/)
   for(const [choice,expected] of [
     [answer('He built voice streaming with Asterisk.',['voice']),/Asterisk/],
     [answer('He has 99 customers.',['voice']),/Asterisk/],

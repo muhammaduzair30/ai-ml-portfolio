@@ -19,6 +19,9 @@ const topics:[RegExp,(keyof typeof facts)[]][]=[
   [/token|context|chunk/i,['retrieval','platform']]
 ]
 export function evidenceFor(turns:string[]){
+  const question=turns.at(-1)??''
+  const profile=profileKeys(question)
+  if(profile)return profile.map(k=>k+': '+facts[k][1]).join('\n')
   if(/\b(draft|compose|invitation|write an email)\b|Previous draft:/i.test(turns.at(-1)!) || /Previous draft:/.test(turns.at(-2)??''))
     return 'Draft only from the visitor’s words. Do not add agenda, time, duration, meeting format, employer, topics, names, or signatures. For example, for an invitation with no details, simply invite Uzair and ask for availability. For edits, preserve all original intent.'
   for(const text of turns.slice().reverse()){
@@ -30,9 +33,18 @@ export function evidenceFor(turns:string[]){
   return Object.entries(facts).map(([id,[,fact]])=>id+': '+fact).join('\n')
 }
 
+// Use compact evidence for broad questions, even after a project-specific turn.
+export function profileKeys(q:string):(keyof typeof facts)[]|undefined{
+  if(/draft|compose|invitation|email|write|\bmessage\b/i.test(q))return
+  if(/\b(skills?|tech stack|toolkit|technologies|programming languages)\b/i.test(q))return ['skills','python','mobile']
+  if(/\b(strengths?|competent|capable|good at (his|her|the) (job|work)|good engineer|hire him|quality of his work)\b/i.test(q))return ['experience','voice','cpu']
+  if(/\b(overview|introduction|who is|who.s|introduce|tell me about|background|what does) (?:of |to )?(?:muhammad )?(?:uzair|him|he)(?: do)?[.!? ]*$/i.test(q))
+    return ['experience','background','voice','vision']
+}
+
 const result=z.discriminatedUnion('type',[
   z.object({type:z.literal('draft'),subject:z.string().trim().min(1).max(150),body:z.string().trim().min(1).max(1950)}),
-  z.object({type:z.enum(['answer','social']),text:z.string().trim().min(1).max(3000),sources:z.array(z.string()).max(3).default([])})
+  z.object({type:z.enum(['answer','social']),text:z.string().trim().min(1).max(3000),sources:z.array(z.string()).default([])})
 ])
 const invalid=/\[\[|\]\]|https?:|mailto:|\]\(|<[^>]+>|(?:I(?:’ve| have)?|we) (?:sent|emailed)|message has been sent/i
 const unsupported=/\b(?:CEO|CTO|R&D lead|team lead|senior engineer|certified|Django|Flask|Kubernetes|AWS|Scrum|Azure|PhD|founder)\b|\d+\+? years|currently works remotely/i
@@ -64,5 +76,5 @@ export function validateReply(raw:string,visitor:string,request=visitor){
   }
   const evidence=keys.map(k=>facts[k][1]).join(' ')
   if(numbers(data.text).some(n=>!numbers(evidence).includes(n)))return render(keys)
-  return data.text+' '+[...new Set(keys.map(k=>'[#'+facts[k][0]+']'))].join(' ')
+  return data.text+' '+[...new Set(keys.map(k=>'[#'+facts[k][0]+']'))].slice(0,2).join(' ')
 }

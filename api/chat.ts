@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import {route, recover, jobPrefix} from '../content/grounded';
+import {route, recover, render, unknown, jobPrefix} from '../content/grounded';
 
-import {instructions,validateReply,evidenceFor,safeDraft} from '../content/conversation'
+import {instructions,validateReply,evidenceFor,safeDraft,profileKeys} from '../content/conversation'
 
 export const config = {
   runtime: 'edge',
@@ -109,7 +109,8 @@ export default async function handler(req: Request): Promise<Response> {
     ...context.slice(context.findIndex(m=>m.role==='user'))
   ]
   const visitor=context.filter(m=>m.role==='user').map(m=>m.content).join(' ')
-  const fallback=()=>respond(/draft|compose|interview invitation/i.test(last.content)
+  const profile=profileKeys(last.content)
+  const fallback=()=>respond(profile?render(profile,last.content):/draft|compose|interview invitation/i.test(last.content)
     ?safeDraft(last.content):recover(last.content,context.at(-2)?.content))
   try {
     const groqResponse = await fetch('https://api.groq.com/openai/v1/chat/completions', {
@@ -137,8 +138,10 @@ export default async function handler(req: Request): Promise<Response> {
     }
     const result=await groqResponse.json()
     const choice=result.choices?.[0]?.message?.content
-    return respond(validateReply(choice,visitor,last.content))
-  }catch{
+    const reply=validateReply(choice,visitor,last.content)
+    return profile && reply===unknown?fallback():respond(reply)
+  }catch(error){
+    console.warn('Chat response failed',error instanceof Error?error.name:'unknown')
     return fallback()
   }
 }

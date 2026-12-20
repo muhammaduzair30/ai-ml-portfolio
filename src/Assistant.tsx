@@ -1,7 +1,7 @@
 import {useEffect, useRef, useState} from 'react'
 import Markdown from 'react-markdown'
 import gfm from 'remark-gfm'
-import {Contact,whatsapp} from './Contact'
+import {Contact,Connect,whatsapp} from './Contact'
 import {ArrowUp, Sparkles, X} from 'lucide-react'
 import {personalInfo as me, projects} from './data/portfolioData'
 import {streamChatViaServer, type EmailProposal} from './services/groqService'
@@ -108,6 +108,7 @@ export default function Assistant(){
             {draft&&i===history.length-1&&!busy&&<Contact draft={draft}/>}
           </div>
         })}
+        <div hidden={!last||busy||!!last.draft}><Connect chat/></div>
       </div>
       {!busy&&<div className="follow">
         <button aria-pressed={recruiting} onClick={()=>{setRecruiting(!recruiting);field.current?.focus()}}>{recruiting?'Cancel job review':'Compare a job'}</button>

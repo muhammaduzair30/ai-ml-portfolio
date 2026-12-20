@@ -48,7 +48,7 @@ export default function Assistant(){
       setBusy(false)
     }
     const q=question.toLowerCase().trim().replace(/[?!.]+$/,'')
-    if(!recruiting && /^(hi|hello|hey)$/.test(q)) return answer('Hi! I’m Uzair’s AI assistant. Are you exploring his projects or hiring for a role?')
+    if(!recruiting && /^(hi|hello|hey)$/.test(q)) return answer(history.length?'Hey again! What’s on your mind?':'Hi! I’m Uzair’s AI assistant. Are you exploring his projects or hiring for a role?')
     if(!recruiting && /^(can you |could you |please )?(send|draft|compose|write)( me)? (an? )?(e-?mail|message)( to uzair)?$/.test(q))
       return answer('Yes. What would you like to tell Uzair? You’ll be able to edit the draft and send it yourself.')
     if(!recruiting && q.length<100 && /say (hi|hello) to uzair/.test(q) && (/email|message|draft/.test(q)||last?.content.includes('tell Uzair')))
